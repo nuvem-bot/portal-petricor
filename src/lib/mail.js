@@ -1,6 +1,7 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
 import { db } from './db';
+import { stageName } from './stages';
 
 // Envio de e-mails do portal. Configure no .env:
 //   SMTP_HOST, SMTP_PORT (465 ou 587), SMTP_USER, SMTP_PASS, MAIL_FROM
@@ -106,7 +107,7 @@ function canMailClient(p) { return Boolean(p.clientEmail && p.clientAccess && p.
 
 export async function mailClientStage(p, stage) {
   if (!canMailClient(p) || !STAGE_MAIL[stage]) return;
-  if (await sendMail({ to: p.clientEmail, ...STAGE_MAIL[stage](p) })) await note(p.id, `E-mail enviado ao cliente: etapa ${stage}`);
+  if (await sendMail({ to: p.clientEmail, ...STAGE_MAIL[stage](p) })) await note(p.id, `E-mail enviado ao cliente: etapa ${stageName(stage)}`);
 }
 
 export async function mailClientAccess(p, { reason } = {}) {
@@ -161,7 +162,7 @@ async function teamFor(p) {
 }
 
 export async function mailTeam(p, { subject, title, paragraphs, quote }) {
-  const to = await teamFor(p);
+  const to = await teamFor(p).catch(() => []);
   await sendMail({ to, subject, title, paragraphs, quote, replyTo: p.clientEmail || undefined, button: { label: 'Abrir o projeto', url: studioLink(p) }, footer: 'Aviso automático do portal da Petricor.' });
 }
 

@@ -8,7 +8,7 @@ export default async function Entrega({ params }) {
   return (
     <>
       <div className="vhead">
-        <div><span className="label">Etapa 6 · Entrega</span><h1>Sua marca, pronta para usar</h1><p>Os arquivos ficam aqui. Baixe quando quiser e compartilhe com a gráfica ou com quem cuida das suas redes.</p></div>
+        <div><span className="label">Entrega</span><h1>Sua marca, pronta para usar</h1><p>Os arquivos ficam aqui. Baixe quando quiser e compartilhe com a gráfica ou com quem cuida das suas redes.</p></div>
         <span className={`pill ${p.stage === 'entrega' ? 'ok' : 'wait'}`}>{p.stage === 'entrega' ? 'Disponível' : 'Libera na entrega'}</span>
       </div>
       <div className="panel">

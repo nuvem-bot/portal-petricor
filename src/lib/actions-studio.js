@@ -14,13 +14,43 @@ import { isHex, safeFont, EMPTY_PRESENTATION, COVERS, draftSnapshot, BUILD_SLOTS
 const str = (fd, k, max = 4000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const log = (projectId, text) => db.event.create({ data: { projectId, actor: 'estudio', text } });
 const back = (id) => revalidatePath(`/estudio/projetos/${id}`);
+const validEmail = (e) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const IMAGE = /\.(png|jpe?g|webp|gif|svg)$/i;
+
+// Tentativas de login erradas por e-mail: depois de 5 em 15 minutos, espera.
+const fails = new Map();
+const WINDOW = 15 * 60 * 1000;
+function blocked(email) {
+  const f = fails.get(email);
+  return f && f.n >= 5 && Date.now() - f.at < WINDOW;
+}
+function failed(email) {
+  const f = fails.get(email);
+  fails.set(email, f && Date.now() - f.at < WINDOW ? { n: f.n + 1, at: f.at } : { n: 1, at: Date.now() });
+}
+
+// Uma etapa só pode ser liberada para o cliente quando tem o que mostrar.
+async function stageBlocker(projectId, stage) {
+  if (stage === 'moodboard' && !(await db.moodItem.count({ where: { projectId } }))) return 'Adicione as imagens do moodboard antes de mover o projeto para Moodboard.';
+  if (stage === 'entrega' && !(await db.asset.count({ where: { projectId, kind: 'entrega' } }))) return 'Adicione os arquivos de entrega antes de mover o projeto para Entrega.';
+  return null;
+}
+
+// Arquivos usados por alguma versão já liberada não podem sumir do disco.
+async function usedByVersion(projectId, file) {
+  const versions = await db.proposalVersion.findMany({ where: { projectId }, select: { snapshot: true } });
+  return versions.some((v) => v.snapshot.includes(`"${file}"`));
+}
 
 export async function login(_, fd) {
   const email = str(fd, 'email', 200).toLowerCase();
+  if (blocked(email)) return { error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' };
   const d = await db.designer.findUnique({ where: { email } });
   if (!d || !(await bcrypt.compare(str(fd, 'senha', 200), d.passwordHash))) {
+    failed(email);
     return { error: 'E-mail ou senha incorretos.' };
   }
+  fails.delete(email);
   if (!d.active) return { error: 'Seu acesso está desativado. Fale com a administração do estúdio.' };
   startSession(d.id);
   redirect('/estudio');
@@ -36,6 +66,7 @@ export async function createProject(_, fd) {
   const brandName = str(fd, 'brandName', 120);
   const clientName = str(fd, 'clientName', 120);
   if (!brandName || !clientName) return { error: 'Preencha o nome da marca e do cliente.' };
+  if (!validEmail(str(fd, 'clientEmail', 200))) return { error: 'O e-mail do cliente parece errado. Confira.' };
   const due = str(fd, 'dueDate', 20);
   const p = await db.project.create({
     data: {
@@ -60,11 +91,14 @@ async function own(id) {
 export async function setStage(fd) {
   const { me, p } = await own(str(fd, 'id', 40));
   const stage = str(fd, 'stage', 30);
-  if (!STAGES.some((s) => s.id === stage)) return;
+  if (!STAGES.some((s) => s.id === stage) || stage === p.stage) return;
+  if (await stageBlocker(p.id, stage)) return;
   const data = { stage };
+  // Voltar para o Moodboard depois do feedback reabre os campos para o cliente (os comentários ficam).
+  if (stage === 'moodboard' && p.moodSentAt) data.moodSentAt = null;
   await db.project.update({ where: { id: p.id }, data });
   await log(p.id, `${me.name} moveu o projeto para ${STAGES.find((s) => s.id === stage).name}`);
-  if (stage !== p.stage && stage !== 'proposta') await mailClientStage({ ...p, stage }, stage);
+  if (stage !== 'proposta') void mailClientStage({ ...p, stage }, stage);
   back(p.id);
 }
 
@@ -76,7 +110,7 @@ export async function updateProject(fd) {
     data: {
       brandName: str(fd, 'brandName', 120) || p.brandName,
       clientName: str(fd, 'clientName', 120) || p.clientName,
-      clientEmail: str(fd, 'clientEmail', 200) || null,
+      clientEmail: validEmail(str(fd, 'clientEmail', 200)) ? str(fd, 'clientEmail', 200) || null : p.clientEmail,
       dueDate: due ? new Date(`${due}T12:00:00`) : null,
       roundsIncluded: Math.max(0, Math.min(10, Number(fd.get('roundsIncluded')) || 0)),
       notifyClient: fd.get('notifyClient') === '1',
@@ -87,9 +121,10 @@ export async function updateProject(fd) {
 
 export async function regenerateLink(fd) {
   const { me, p } = await own(str(fd, 'id', 40));
+  if (me.role !== 'adm') return;
   const np = await db.project.update({ where: { id: p.id }, data: { token: newToken() } });
   await log(p.id, `${me.name} gerou um novo link para o cliente`);
-  if (np.clientAccess && np.notifyClient) await mailClientAccess(np, { reason: 'novo-link' });
+  if (np.clientAccess && np.notifyClient) void mailClientAccess(np, { reason: 'novo-link' });
   back(p.id);
 }
 
@@ -102,19 +137,23 @@ export async function sendClientLink(_, fd) {
   return ok ? { ok: `Link enviado para ${p.clientEmail}.` } : { error: 'Não foi possível enviar. Confira a configuração de e-mail.' };
 }
 
-export async function addMoodItems(fd) {
+export async function addMoodItems(_, fd) {
   const { me, p } = await own(str(fd, 'id', 40));
-  const files = fd.getAll('imagens');
+  const files = fd.getAll('imagens').filter((f) => f && typeof f !== 'string' && f.size);
   const last = await db.moodItem.count({ where: { projectId: p.id } });
   let n = 0;
+  const skipped = [];
   for (const f of files) {
-    const saved = await saveUpload(p.id, f);
-    if (!saved) continue;
-    await db.moodItem.create({ data: { projectId: p.id, file: saved.rel, position: last + n } });
-    n++;
+    if (!IMAGE.test(f.name || '')) { skipped.push(cleanName(f.name)); continue; }
+    try {
+      const saved = await saveUpload(p.id, f);
+      await db.moodItem.create({ data: { projectId: p.id, file: saved.rel, position: last + n } });
+      n++;
+    } catch { skipped.push(cleanName(f.name)); }
   }
   if (n) await log(p.id, `${me.name} adicionou ${n} ${n === 1 ? 'imagem' : 'imagens'} ao moodboard`);
   back(p.id);
+  return skipped.length ? { error: `Não entrou: ${skipped.join(', ')}. Use imagens (PNG, JPG, WebP, GIF ou SVG) de até 25 MB.` } : null;
 }
 
 // A designer sobe um briefing que o cliente já respondeu fora do portal (ex.: no Respondi)
@@ -255,6 +294,7 @@ export async function savePresentation(fd) {
 // e move o projeto para a etapa Proposta, aguardando a resposta dele.
 export async function publishPresentation(fd) {
   const { me, p } = await own(str(fd, 'id', 40));
+  if (p.decision === 'aprovado' && p.stage !== 'proposta') return;
   const pres = await presentationFromForm(fd, p.id);
   const assets = await db.asset.findMany({ where: { projectId: p.id }, orderBy: { position: 'asc' } });
   const snap = draftSnapshot({ presentation: JSON.stringify(pres), assets });
@@ -272,28 +312,32 @@ export async function publishPresentation(fd) {
     },
   });
   await log(p.id, `${me.name} liberou a versão ${number} da proposta para o cliente`);
-  await mailClientProposal(p, number);
+  void mailClientProposal(p, number);
   back(p.id);
 }
 
-export async function addAssets(fd) {
+export async function addAssets(_, fd) {
   const { me, p } = await own(str(fd, 'id', 40));
   const kind = str(fd, 'kind', 20);
-  if (!['logo', 'mockup', 'grafismo', 'entrega'].includes(kind)) return;
-  const files = fd.getAll('arquivos');
+  if (!['logo', 'mockup', 'grafismo', 'entrega'].includes(kind)) return null;
+  const files = fd.getAll('arquivos').filter((f) => f && typeof f !== 'string' && f.size);
   const label = str(fd, 'label', 120);
   const last = await db.asset.count({ where: { projectId: p.id, kind } });
   let n = 0;
+  const skipped = [];
   for (const f of files) {
-    const saved = await saveUpload(p.id, f);
-    if (!saved) continue;
-    await db.asset.create({
-      data: { projectId: p.id, kind, file: saved.rel, size: saved.size, position: last + n, label: (files.length === 1 && label) || labelFromFile(f.name) },
-    });
-    n++;
+    if (kind !== 'entrega' && !IMAGE.test(f.name || '')) { skipped.push(`${cleanName(f.name)} (não é imagem)`); continue; }
+    try {
+      const saved = await saveUpload(p.id, f);
+      await db.asset.create({
+        data: { projectId: p.id, kind, file: saved.rel, size: saved.size, position: last + n, label: (files.length === 1 && label) || labelFromFile(f.name) },
+      });
+      n++;
+    } catch (e) { skipped.push(`${cleanName(f.name)} (${e.message.replace(/\.$/, '').toLowerCase()})`); }
   }
   if (n && kind === 'entrega') await log(p.id, `${me.name} adicionou ${n} ${n === 1 ? 'arquivo' : 'arquivos'} à entrega`);
   back(p.id);
+  return skipped.length ? { error: `Não entrou: ${skipped.join(', ')}.` } : (n && kind === 'entrega' ? { ok: `${n} ${n === 1 ? 'arquivo adicionado' : 'arquivos adicionados'} à entrega.` } : null);
 }
 
 export async function renameAsset(fd) {
@@ -311,7 +355,8 @@ export async function deleteAsset(fd) {
   if (!a) return;
   await own(a.projectId);
   await db.asset.delete({ where: { id: a.id } });
-  await removeUpload(a.file);
+  // Se uma versão liberada usa o arquivo, ele continua no disco para o cliente ver aquela versão.
+  if (!(await usedByVersion(a.projectId, a.file))) await removeUpload(a.file);
   back(a.projectId);
 }
 

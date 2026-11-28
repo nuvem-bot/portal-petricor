@@ -17,7 +17,7 @@ export function whoActs(p) {
     case 'briefing': return p.briefingAt ? 'estudio' : 'cliente';
     case 'moodboard': return p.moodSentAt ? 'estudio' : 'cliente';
     case 'criacao': return 'estudio';
-    case 'proposta': return !p.publishedAt || p.decision === 'ajustes' ? 'estudio' : 'cliente';
+    case 'proposta': return !p.publishedAt || p.decision ? 'estudio' : 'cliente';
     case 'finalizacao': return 'estudio';
     default: return 'ninguem';
   }

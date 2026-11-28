@@ -20,14 +20,14 @@ export default async function Proposta({ params }) {
   if (!ready) {
     return (
       <>
-        <div className="vhead"><div><span className="label">Etapa 4 · Proposta</span><h1>A proposta ainda está sendo criada</h1><p>Quando estiver pronta, ela aparece aqui com uma apresentação completa da sua marca.</p></div></div>
+        <div className="vhead"><div><span className="label">Proposta</span><h1>A proposta ainda está sendo criada</h1><p>Quando estiver pronta, ela aparece aqui com uma apresentação completa da sua marca.</p></div></div>
       </>
     );
   }
   return (
     <>
       <div className="vhead">
-        <div><span className="label">Etapa 4 · Proposta e aprovação</span><h1>Sua identidade visual{p.versions.length > 1 ? ` · versão ${latest.number}` : ''}</h1><p>Abra a apresentação em tela cheia. Leva uns 3 minutos.</p></div>
+        <div><span className="label">Proposta e aprovação</span><h1>Sua identidade visual{p.versions.length > 1 ? ` · versão ${latest.number}` : ''}</h1><p>Abra a apresentação em tela cheia. Leva uns 3 minutos.</p></div>
         <span className={`pill ${p.decision === 'aprovado' ? 'ok' : p.decision === 'ajustes' ? 'warn' : 'now'}`}>
           {p.decision === 'aprovado' ? `Aprovada em ${fmtDate(p.decisionAt)}` : p.decision === 'ajustes' ? 'Ajustes pedidos' : 'Aguardando você'}
         </span>

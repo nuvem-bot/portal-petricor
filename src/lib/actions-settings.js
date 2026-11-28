@@ -67,7 +67,7 @@ export async function setClientAccess(fd) {
   const before = await db.project.findUnique({ where: { id } });
   const p = await db.project.update({ where: { id }, data: { clientAccess: on } });
   await db.event.create({ data: { projectId: p.id, actor: 'estudio', text: `${me.name} ${on ? 'liberou' : 'pausou'} o acesso do cliente` } });
-  if (on && before && !before.clientAccess && p.notifyClient) await mailClientAccess(p);
+  if (on && before && !before.clientAccess && p.notifyClient) void mailClientAccess(p);
   done();
 }
 
@@ -75,7 +75,7 @@ export async function newClientLink(fd) {
   const me = await requireAdmin();
   const p = await db.project.update({ where: { id: str(fd, 'id', 40) }, data: { token: newToken() } });
   await db.event.create({ data: { projectId: p.id, actor: 'estudio', text: `${me.name} gerou um novo link para o cliente` } });
-  if (p.clientAccess && p.notifyClient) await mailClientAccess(p, { reason: 'novo-link' });
+  if (p.clientAccess && p.notifyClient) void mailClientAccess(p, { reason: 'novo-link' });
   done();
 }
 

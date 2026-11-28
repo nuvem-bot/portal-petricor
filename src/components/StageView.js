@@ -9,7 +9,7 @@ import Icon from './Icon';
 // stages: [{ id, name, group }]; children: um painel por grupo, na ordem de `groups` (o último é 'config').
 const CONFIG = 'config';
 
-export default function StageView({ projectId, current, stages, groups, children }) {
+export default function StageView({ projectId, current, stages, groups, blockers = {}, children }) {
   const key = `etapa-${projectId}`;
   const [view, setView] = useState(current);
   useEffect(() => {
@@ -53,7 +53,9 @@ export default function StageView({ projectId, current, stages, groups, children
               <form action={setStage} className="row" style={{ gap: 10 }}>
                 <input type="hidden" name="id" value={projectId} /><input type="hidden" name="stage" value={viewStage.id} />
                 <p className="muted small" style={{ margin: 0 }}>Você está vendo {viewStage.name}. A etapa atual é {stages[curIdx].name}.</p>
-                <button type="submit" className="btn sm">Mover o projeto para {viewStage.name}</button>
+                {blockers[viewStage.id]
+                  ? <span className="small" style={{ color: 'var(--warn)' }}>{blockers[viewStage.id]}</span>
+                  : <button type="submit" className="btn sm">Mover o projeto para {viewStage.name}</button>}
               </form>
             )}
           </div>

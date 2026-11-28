@@ -21,12 +21,14 @@ import AssetName from '@/components/AssetName';
 import StageView from '@/components/StageView';
 import FilePick from '@/components/FilePick';
 import Icon from '@/components/Icon';
+import ConfirmButton from '@/components/ConfirmButton';
 import { cleanName } from '@/lib/names';
 
 // Qual bloco do painel cada etapa mostra (Criação usa o da proposta; Finalização, o da entrega).
 const STAGE_GROUP = { briefing: 'briefing', moodboard: 'moodboard', criacao: 'proposta', proposta: 'proposta', finalizacao: 'entrega', entrega: 'entrega' };
 
 export default async function ProjectPage({ params }) {
+  const me = await requireDesigner();
   const p = await db.project.findUnique({
     where: { id: params.id },
     include: {
@@ -37,7 +39,6 @@ export default async function ProjectPage({ params }) {
     },
   });
   if (!p) notFound();
-  const me = await requireDesigner();
   const base = process.env.PUBLIC_URL || '';
   const link = `${base}/p/${p.token}`;
   const brief = parseBriefing(p.briefing);
@@ -50,6 +51,11 @@ export default async function ProjectPage({ params }) {
   const delivery = p.assets.filter((a) => a.kind === 'entrega');
   const briefFiles = p.assets.filter((a) => a.kind === 'briefing');
   const w = whoActs(p);
+  // Etapas que ainda não têm o que mostrar ao cliente
+  const blockers = {
+    ...(p.moodItems.length ? {} : { moodboard: 'Adicione as imagens do moodboard antes de mover o projeto para cá.' }),
+    ...(delivery.length ? {} : { entrega: 'Adicione os arquivos de entrega antes de mover o projeto para cá.' }),
+  };
 
   return (
     <>
@@ -65,7 +71,7 @@ export default async function ProjectPage({ params }) {
       </div>
 
       <div className="stack">
-          <StageView projectId={p.id} current={STAGES[cur].id} groups={['briefing', 'moodboard', 'proposta', 'entrega', 'config']}
+          <StageView projectId={p.id} current={STAGES[cur].id} blockers={blockers} groups={['briefing', 'moodboard', 'proposta', 'entrega', 'config']}
             stages={STAGES.map((s) => ({ id: s.id, name: s.name, group: STAGE_GROUP[s.id] }))}>
           {/* BRIEFING */}
           <section className="panel" id="briefing">
@@ -101,10 +107,11 @@ export default async function ProjectPage({ params }) {
               <span className="label">Moodboard</span>
               {p.moodItems.length > 0 && <span className={`pill ${p.moodSentAt ? 'ok' : 'wait'}`}>{p.moodSentAt ? `Feedback enviado ${fmtDate(p.moodSentAt)}` : `${answered} de ${p.moodItems.length} comentadas`}</span>}
             </div>
-            <form action={addMoodItems} className="row" style={{ marginBottom: 16 }}>
+            <StateForm action={addMoodItems} className="row" style={{ marginBottom: 16 }}>
               <input type="hidden" name="id" value={p.id} />
               <FilePick name="imagens" accept="image/*" multiple required autoSubmit label="Adicionar imagens ao moodboard" />
-            </form>
+            </StateForm>
+            {p.moodSentAt && <p className="muted small" style={{ marginBottom: 12 }}>O cliente já enviou o feedback. Imagens novas aparecem para ele, mas sem campo para comentar.</p>}
             {p.moodItems.length ? (
               <div className="thumbs">
                 {p.moodItems.map((m) => (
@@ -130,7 +137,7 @@ export default async function ProjectPage({ params }) {
                           </form>
                         </details>
                       )}
-                      <form action={deleteMoodItem}><input type="hidden" name="itemId" value={m.id} /><button className="iconbtn danger sm" type="submit" aria-label="Remover" title="Remover"><Icon name="trash" size={16} /></button></form>
+                      <form action={deleteMoodItem}><input type="hidden" name="itemId" value={m.id} /><ConfirmButton message="Remover esta imagem do moodboard? Os comentários dela também saem." className="iconbtn danger sm" aria-label="Remover" title="Remover"><Icon name="trash" size={16} /></ConfirmButton></form>
                     </div>
                   </div>
                 ))}
@@ -306,7 +313,9 @@ export default async function ProjectPage({ params }) {
             <form id="pres-form" action={savePresentation} className="row pres-actions">
               <input type="hidden" name="id" value={p.id} />
               <Submit className="btn ghost">Salvar rascunho</Submit>
-              <Submit formAction={publishPresentation} pendingText="Liberando…">{p.versions.length ? `Liberar versão ${p.versions[0].number + 1} para o cliente` : 'Liberar para o cliente'}</Submit>
+              {p.decision === 'aprovado' && p.stage !== 'proposta'
+                ? <span className="muted small">O cliente já aprovou. Para mandar uma nova versão, mova o projeto de volta para Proposta.</span>
+                : <Submit formAction={publishPresentation} pendingText="Liberando…">{p.versions.length ? `Liberar versão ${p.versions[0].number + 1} para o cliente` : 'Liberar para o cliente'}</Submit>}
             </form>
           </section>
 
@@ -317,12 +326,12 @@ export default async function ProjectPage({ params }) {
               <span className={`pill ${p.stage === 'entrega' ? 'ok' : 'wait'}`}>{p.stage === 'entrega' ? 'Liberados para o cliente' : 'O cliente vê quando a etapa for Entrega'}</span>
             </div>
             <AssetList items={delivery} download />
-            <form action={addAssets} className="fgrid" style={{ marginTop: 12, alignItems: 'end' }}>
+            <StateForm action={addAssets} className="fgrid" style={{ marginTop: 12, alignItems: 'end' }}>
               <input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value="entrega" />
               <div className="field"><label htmlFor="en-label">Nome para o cliente <span className="hint">ex.: Manual da marca</span></label><input id="en-label" name="label" /></div>
               <div className="field"><label htmlFor="en-file">Arquivo(s)</label><FilePick id="en-file" name="arquivos" multiple required label="Escolher arquivos" /></div>
               <div><Submit className="btn sm" pendingText="Enviando…">Adicionar à entrega</Submit></div>
-            </form>
+            </StateForm>
           </section>
           <div className="config-grid">
             <div className="stack">
@@ -335,7 +344,7 @@ export default async function ProjectPage({ params }) {
                   <input type="hidden" name="id" value={p.id} />
                   <Submit className="btn sm" pendingText="Enviando…">{p.clientEmail ? `Enviar link por e-mail para ${p.clientEmail}` : 'Enviar link por e-mail'}</Submit>
                 </StateForm>
-                <form action={regenerateLink} style={{ marginTop: 8 }}><input type="hidden" name="id" value={p.id} /><button className="linkbtn" type="submit">Gerar novo link (o anterior para de funcionar)</button></form>
+                {me.role === 'adm' && <form action={regenerateLink} style={{ marginTop: 8 }}><input type="hidden" name="id" value={p.id} /><ConfirmButton message="Gerar um novo link? O link atual do cliente para de funcionar." className="linkbtn">Gerar novo link (o anterior para de funcionar)</ConfirmButton></form>}
               </section>
 
               <section className="panel">
@@ -399,7 +408,7 @@ function AssetList({ items, download }) {
             <div><AssetName id={a.id} label={cleanName(a.label)} /><small className="muted">{ext.toUpperCase()} · {fmtSize(a.size)}</small></div>
             <div className="row" style={{ gap: 12 }}>
               {download && <a className="linkbtn" href={fileUrl(a.file, null, { download: true, name: cleanName(a.label) })}>Baixar</a>}
-              <form action={deleteAsset}><input type="hidden" name="assetId" value={a.id} /><button className="iconbtn danger sm" type="submit" aria-label="Remover" title="Remover"><Icon name="trash" size={16} /></button></form>
+              <form action={deleteAsset}><input type="hidden" name="assetId" value={a.id} /><ConfirmButton message={`Remover “${cleanName(a.label)}”? Não dá para desfazer.`} className="iconbtn danger sm" aria-label="Remover" title="Remover"><Icon name="trash" size={16} /></ConfirmButton></form>
             </div>
           </li>
         );
@@ -426,9 +435,9 @@ function ImageInput({ name, current, label }) {
 
 function UploadAssets({ id, kind, label, multiple }) {
   return (
-    <form action={addAssets} className="row">
+    <StateForm action={addAssets} className="row">
       <input type="hidden" name="id" value={id} /><input type="hidden" name="kind" value={kind} />
       <FilePick name="arquivos" accept="image/*" multiple={multiple} required autoSubmit label={label} />
-    </form>
+    </StateForm>
   );
 }
