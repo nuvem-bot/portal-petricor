@@ -130,7 +130,7 @@ export default function Show({ base, brand, client, date, pres, display, body, l
         <div className="sin">
           <div className="slab up">Petricor apresenta · {date}</div>
           <h1 className="up" style={{ ...D, animationDelay: '.15s' }}>{brand}</h1>
-          {pres.title && <p className="lead up" style={{ ...D, animationDelay: '.3s', color: c3.hex }}>{pres.title}</p>}
+          {pres.title && <p className="lead up" style={{ ...D, animationDelay: '.3s', color: contrast(bg, c3.hex) >= 3 ? c3.hex : fg, opacity: contrast(bg, c3.hex) >= 3 ? 1 : 0.8 }}>{pres.title}</p>}
           <div className="meta up" style={{ animationDelay: '.45s' }}><span className="slab">Identidade visual</span><span className="slab">Para {client}</span><span className="slab">Role para baixo ↓</span></div>
         </div>
         {cover === 'ondas' && <canvas ref={canvas} className="waves" aria-hidden="true" />}

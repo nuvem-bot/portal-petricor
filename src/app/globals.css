@@ -74,7 +74,7 @@ main{padding-block:32px 80px}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{cursor:pointer;font-weight:500}
+.chips label{cursor:pointer;font-weight:500;position:relative}
 .chips input{position:absolute;opacity:0;pointer-events:none}
 .chips span{display:inline-block;padding:7px 13px;border-radius:999px;border:1px solid var(--line);font-size:13px}
 .chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -254,3 +254,10 @@ details.upload-existing > summary::-webkit-details-marker,.thumb details > summa
 .pwd .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:var(--muted);cursor:pointer}
 .pwd .eye:hover,.pwd .eye:focus-visible{color:var(--ink,inherit);background:var(--line)}
 .login .forgot{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
+
+/* Menu de etapas do cliente: no celular quebra em linhas em vez de arrastar para o lado */
+@media (max-width:700px){
+  .steps{overflow:visible}
+  .steps ol{flex-wrap:wrap;min-width:0;gap:4px}
+  .steps a{padding:6px 10px 6px 6px}
+}

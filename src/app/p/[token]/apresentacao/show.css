@@ -106,3 +106,9 @@
 .type-sample.t1{font-size:clamp(30px,4.2vw,56px)}
 .type-sample.body{font-size:clamp(15px,1.4vw,18px);line-height:1.6;max-width:60ch;opacity:.85}
 @media (max-width:700px){.type-row{grid-template-columns:minmax(0,1fr);gap:10px}}
+
+/* Celular */
+@media (max-width:700px){
+  .sw{padding-bottom:56px}
+  .lv-grid .lv:first-child{padding-top:72px}
+}
