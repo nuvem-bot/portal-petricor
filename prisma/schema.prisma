@@ -19,6 +19,9 @@ model Designer {
   active       Boolean   @default(true)
   // Sessões abertas antes disso não valem mais (ao desativar ou trocar a senha)
   sessionsFrom DateTime?
+  // Esqueci a senha: hash do link enviado por e-mail e até quando ele vale
+  resetHash    String?
+  resetExpires DateTime?
   projects     Project[]
   createdAt    DateTime  @default(now())
 }

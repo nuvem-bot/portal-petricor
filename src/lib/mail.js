@@ -186,3 +186,17 @@ export async function mailTest(to) {
     button: { label: 'Abrir o portal', url: `${BASE()}/estudio` },
   });
 }
+
+export async function mailPasswordReset({ name, email }, token) {
+  return sendMail({
+    to: email,
+    subject: 'Criar uma nova senha no portal da Petricor',
+    title: 'Vamos criar uma senha nova',
+    paragraphs: [
+      `Olá, ${name.split(' ')[0]}!`,
+      'Alguém pediu para trocar a senha do seu acesso ao portal da Petricor. Se foi você, use o botão abaixo. O link vale por 1 hora e só funciona uma vez.',
+      'Se não foi você, ignore este e-mail. Sua senha atual continua valendo.',
+    ],
+    button: { label: 'Criar nova senha', url: `${BASE()}/login/redefinir?t=${encodeURIComponent(token)}` },
+  });
+}
