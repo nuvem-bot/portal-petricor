@@ -17,18 +17,18 @@ function tooMany(email) {
   return a.n > 3;
 }
 
-// Esqueci a senha: manda o link por e-mail. A resposta é sempre a mesma,
-// para não revelar quais e-mails têm acesso ao portal.
+// Esqueci a senha: manda o link por e-mail. Avisa quando o e-mail não é um login do portal.
 export async function requestPasswordReset(_, fd) {
   const email = str(fd, 'email').toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Digite o e-mail que você usa para entrar.' };
-  const done = { ok: `Se ${email} tiver acesso ao portal, chega um e-mail em alguns minutos com o link para criar uma senha nova. Confira também o spam.` };
-  if (tooMany(email)) return done;
+  if (tooMany(email)) return { error: 'Muitos pedidos para este e-mail. Tente de novo daqui a uma hora.' };
   const d = await db.designer.findUnique({ where: { email } });
-  if (!d || !d.active) return done;
+  if (!d) return { error: `O e-mail ${email} não está cadastrado no portal. Confira se é o mesmo que você usa para entrar.` };
+  if (!d.active) return { error: 'Este acesso está desativado. Fale com a administradora do estúdio.' };
+  const done = { ok: `Pronto! Enviamos para ${email} um link para criar uma senha nova. Chega em alguns minutos. Confira também o spam.` };
   const token = crypto.randomBytes(32).toString('base64url');
   await db.designer.update({ where: { id: d.id }, data: { resetHash: hash(token), resetExpires: new Date(Date.now() + HOUR) } });
-  await mailPasswordReset(d, token);
+  if (!(await mailPasswordReset(d, token))) return { error: 'Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.' };
   return done;
 }
 
