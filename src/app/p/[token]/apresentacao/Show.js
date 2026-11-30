@@ -50,7 +50,7 @@ export default function Show({ base, brand, client, date, pres, display, body, l
       setIdx(i);
       if (e.target.dataset.s === 'marca') setPlay((n) => n + 1);
       if (e.target.dataset.s === 'construcao') e.target.classList.add('in');
-    }), { root: root.current, threshold: 0.55 });
+    }), { root: root.current, rootMargin: '-50% 0px -50% 0px', threshold: 0 }); // o slide atual é o que cruza o meio da tela (funciona com slides mais altos que a tela)
     els.forEach((s) => io.observe(s));
     const key = (e) => {
       const h = root.current.clientHeight;
@@ -208,9 +208,9 @@ export default function Show({ base, brand, client, date, pres, display, body, l
         <section className="slide" data-s="aplicacoes" style={{ background: c4.hex, color: onColor(c4.hex) }}>
           <div className="sin">
             <div className="slab">Aplicações</div>
-            <div className={`apps n${Math.min(mockups.length, 5)}`}>
+            <div className="apps">
               {mockups.map((m, i) => (
-                <figure key={i}><img src={m.src} alt={m.label} loading="lazy" /><figcaption>{m.label}</figcaption></figure>
+                <figure key={i}><img src={m.src} alt={m.label || `Aplicação ${i + 1}`} loading="lazy" /></figure>
               ))}
             </div>
           </div>

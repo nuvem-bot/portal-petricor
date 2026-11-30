@@ -39,14 +39,11 @@
 .show .aa i{font-weight:700}
 .show .glyphs{font-size:clamp(18px,2.2vw,26px);line-height:1.5;overflow-wrap:anywhere}
 .show .pair{margin-top:20px;font-size:14px;opacity:.75;max-width:48ch}
-.show .apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:36px}
-.show .apps figure{margin:0;grid-column:span 2;position:relative;border-radius:6px;overflow:hidden;aspect-ratio:4/3}
-.show .apps.n1 figure{grid-column:span 6;aspect-ratio:16/9}
-.show .apps.n2 figure,.show .apps.n4 figure{grid-column:span 3}
-.show .apps.n5 figure:nth-child(-n+2){grid-column:span 3}
-@media (max-width:700px){.show .apps figure{grid-column:span 6!important}}
-.show .apps img{width:100%;height:100%;object-fit:cover}
-.show .apps figcaption{position:absolute;left:10px;bottom:8px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.45);color:#fff;padding:3px 7px;border-radius:4px}
+.show [data-s=aplicacoes]{justify-content:flex-start;padding-top:clamp(48px,8vh,96px);padding-bottom:clamp(48px,8vh,96px)}
+/* Aplicações: imagens grandes, uma embaixo da outra, inteiras (sem cortar) */
+.show .apps{display:flex;flex-direction:column;gap:clamp(20px,4vh,40px);margin-top:28px}
+.show .apps figure{margin:0;border-radius:8px;overflow:hidden}
+.show .apps img{display:block;width:100%;height:auto}
 .show .end{font-weight:300;font-size:clamp(44px,8vw,110px);letter-spacing:-.03em;line-height:.98;margin-top:20px;max-width:14ch}
 .show .end-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 .show .end-row a{border-radius:999px;padding:14px 22px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid currentColor;color:inherit}
