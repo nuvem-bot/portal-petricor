@@ -159,7 +159,7 @@ export default function Show({ base, brand, client, date, pres, display, body, l
               {build.map((b, i) => (
                 <li key={i} style={{ '--i': i }}>
                   <div className="b-img">{b.src ? <img src={b.src} alt={b.t || `Etapa ${i + 1}`} /> : <span style={D}>{i + 1}</span>}</div>
-                  <b>{i + 1}. {b.t}</b>
+                  <b>{i + 1}. {(b.t || '').replace(/^\s*\d+\s*[.)\-–:]\s*/, '')}</b>
                   {b.d && <p>{b.d}</p>}
                 </li>
               ))}

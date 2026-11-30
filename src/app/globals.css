@@ -261,3 +261,13 @@ details.upload-existing > summary::-webkit-details-marker,.thumb details > summa
   .steps ol{flex-wrap:wrap;min-width:0;gap:4px}
   .steps a{padding:6px 10px 6px 6px}
 }
+
+/* Painel no celular: nome curto no topo e abas da apresentação só com ícone, numa linha */
+.name-first{display:none}
+@media (max-width:700px){
+  .name-full{display:none}.name-first{display:inline}
+  .tabbar{gap:0}
+  .tabbar{flex-wrap:nowrap;justify-content:space-between}
+  .tabbar button{padding:12px 6px;gap:4px}
+  .tabbar .tlabel{display:none}
+}

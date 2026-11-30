@@ -111,4 +111,5 @@
 @media (max-width:700px){
   .sw{padding-bottom:56px}
   .lv-grid .lv:first-child{padding-top:72px}
+  .lv-replay{display:none}
 }

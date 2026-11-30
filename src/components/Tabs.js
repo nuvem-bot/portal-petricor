@@ -14,8 +14,8 @@ export default function Tabs({ tabs, storageKey, children }) {
     <div className="tabs">
       <div className="tabbar" role="tablist">
         {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={cur === t.id} className={cur === t.id ? 'on' : ''} onClick={() => pick(t.id)}>
-            {t.icon ? <Icon name={t.icon} size={16} /> : null}{t.label}{t.done ? <span className="tdot" aria-label="preenchido" /> : null}
+          <button key={t.id} type="button" role="tab" aria-selected={cur === t.id} className={cur === t.id ? 'on' : ''} onClick={() => pick(t.id)} title={t.label} aria-label={t.label}>
+            {t.icon ? <Icon name={t.icon} size={16} /> : null}<span className={t.icon ? 'tlabel' : ''}>{t.label}</span>{t.done ? <span className="tdot" aria-label="preenchido" /> : null}
           </button>
         ))}
       </div>
