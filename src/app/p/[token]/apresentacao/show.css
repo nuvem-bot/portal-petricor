@@ -25,12 +25,14 @@
 .s-logo .wm{font-weight:500;font-size:clamp(56px,11vw,140px);letter-spacing:-.03em}
 .s-logo .lock.go > *{animation:reveal 1.8s cubic-bezier(.2,.7,.1,1) both}
 @keyframes reveal{0%{opacity:0;transform:scale(.86);filter:blur(14px)}60%{filter:blur(0)}100%{opacity:1;transform:none}}
-.s-logo .replay{margin-top:24px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;opacity:.85}
+.show .replay{margin-top:24px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;opacity:.85}
 .s-pal{padding:0!important}
 .sw-grid{display:grid;grid-template-columns:var(--cols,2fr 1.3fr 1fr .8fr);min-height:100vh;min-height:100dvh}
 @media (max-width:700px){.sw-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:minmax(110px,1fr)}.sw-grid .sw:first-child{min-height:30vh}}
 .sw{padding:calc(72px + env(safe-area-inset-top,0px)) 24px 48px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0}
-.sw b{font-weight:500;font-size:clamp(22px,2.6vw,34px)}
+/* Nome da cor sempre numa linha e do mesmo tamanho em todas as faixas (--swf vem do Show.js) */
+.sw b{font-weight:500;font-size:var(--swf,clamp(18px,2.2vw,30px));white-space:nowrap;align-self:flex-start;max-width:none}
+@media (max-width:700px){.sw b{font-size:clamp(20px,6vw,30px)}}
 .sw code{font-family:ui-monospace,Menlo,monospace;font-size:12px;opacity:.75}
 .sw small{font-size:13px;opacity:.8;max-width:26ch}
 .show .spec{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;margin-top:40px;align-items:end}
@@ -75,10 +77,14 @@
 @media (prefers-reduced-motion:reduce){.s-build li{opacity:1;transform:none;transition:none}}
 
 /* Logo na malha */
-.s-logo .lock.grid img{max-width:min(80vw,620px);max-height:62vh}
+.s-logo .lock.grid{min-height:0;margin-top:28px}
+.s-logo .lock.grid img{max-width:min(70vw,380px);max-height:44vh;opacity:.9}
 
 /* Versões do logo */
 .s-versions{padding:0!important}
+/* A grande revelação do logo: as versões finais aparecem uma a uma */
+.lv-grid.go .lv img{animation:reveal 1.8s cubic-bezier(.2,.7,.1,1) var(--d,0s) both}
+.lv-replay{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;margin:0!important}
 .lv-grid{display:grid;min-height:100vh;min-height:100dvh;grid-template-columns:minmax(0,1fr)}
 .lv-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lv-grid.n3{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:1fr 1fr}

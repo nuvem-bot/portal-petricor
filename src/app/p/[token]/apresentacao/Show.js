@@ -32,6 +32,29 @@ export default function Show({ base, brand, client, date, pres, display, body, l
   const canvas = useRef(null);
   const [idx, setIdx] = useState(0);
   const [play, setPlay] = useState(0);
+  const [playV, setPlayV] = useState(0); // revelação das versões finais do logo
+  const swRef = useRef(null);
+  // Nome das cores: um tamanho só, o maior em que todos cabem numa linha na própria faixa
+  useEffect(() => {
+    const grid = swRef.current;
+    if (!grid) return;
+    const fit = () => {
+      const names = [...grid.querySelectorAll('.sw b')];
+      grid.style.setProperty('--swf', '100px');
+      let size = 34;
+      for (const b of names) {
+        const box = b.parentElement;
+        const cs = getComputedStyle(box);
+        const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (b.scrollWidth > 0) size = Math.min(size, (room / b.scrollWidth) * 100);
+      }
+      grid.style.setProperty('--swf', `${Math.max(12, Math.floor(size))}px`);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [pres.palette, display]);
   const [c1, c2, c3, c4] = pres.palette;
   const bg = c1.hex, fg = onColor(c1.hex);
   const ink2 = inkOn(c2.hex, c1.hex, pres.palette); // texto sobre a cor de fundo (construção e marca)
@@ -49,6 +72,7 @@ export default function Show({ base, brand, client, date, pres, display, body, l
       const i = els.indexOf(e.target);
       setIdx(i);
       if (e.target.dataset.s === 'marca') setPlay((n) => n + 1);
+      if (e.target.dataset.s === 'versoes') setPlayV((n) => n + 1);
       if (e.target.dataset.s === 'construcao') e.target.classList.add('in');
     }), { root: root.current, rootMargin: '-50% 0px -50% 0px', threshold: 0 }); // o slide atual é o que cruza o meio da tela (funciona com slides mais altos que a tela)
     els.forEach((s) => io.observe(s));
@@ -89,6 +113,9 @@ export default function Show({ base, brand, client, date, pres, display, body, l
   }, [c3.hex, fg, cover]);
 
   const D = { fontFamily: `"${display}", Georgia, serif` };
+  // Paleta: com muitas cores, as faixas ficam mais parecidas para os nomes terem espaço
+  const many = pres.palette.length > 4;
+  const swFr = pres.palette.map((_, i) => (many ? [1.6][i] || 1 : [2, 1.3, 1, 0.8][i]));
   const cur = slides[idx];
   const onC2 = cur === 'marca' || cur === 'construcao';
   const chrome = onC2 ? { color: ink2, borderColor: ink2 } : cur === 'aplicacoes' ? { color: onColor(c4.hex), borderColor: onColor(c4.hex) } : undefined;
@@ -143,29 +170,39 @@ export default function Show({ base, brand, client, date, pres, display, body, l
 
       <section className="slide s-logo" data-s="marca" style={{ background: c2.hex, color: ink2 }}>
         <div className="sin" style={{ textAlign: 'center' }}>
-          <div className="slab">{pres.gridSrc ? 'Logo' : 'Marca'}</div>
-          <div className={`lock ${pres.gridSrc ? 'grid' : ''} ${play ? 'go' : ''}`} key={play}>
-            {pres.gridSrc ? <img src={pres.gridSrc} alt={`Logo ${brand} na malha de construção`} />
-              : logo ? <img src={logo} alt={`Logo ${brand}`} /> : <span className="wm" style={D}>{brand}</span>}
-          </div>
-          <button type="button" className="replay" onClick={() => setPlay((n) => n + 1)}>↻ ver de novo</button>
+          {pres.gridSrc ? (
+            // Malha: só a construção, pequena e sem efeito. A revelação fica no slide das versões.
+            <>
+              <div className="slab">Malha de construção</div>
+              <div className="lock grid"><img src={pres.gridSrc} alt={`Logo ${brand} na malha de construção`} /></div>
+            </>
+          ) : (
+            <>
+              <div className="slab">Marca</div>
+              <div className={`lock ${play ? 'go' : ''}`} key={play}>
+                {logo ? <img src={logo} alt={`Logo ${brand}`} /> : <span className="wm" style={D}>{brand}</span>}
+              </div>
+              <button type="button" className="replay" onClick={() => setPlay((n) => n + 1)}>↻ ver de novo</button>
+            </>
+          )}
         </div>
       </section>
 
       {versions.length > 0 && (
         <section className="slide s-versions" data-s="versoes">
-          <div className={`lv-grid n${versions.length}`}>
+          <div className={`lv-grid n${versions.length} ${playV ? 'go' : ''}`} key={playV}>
             {versions.map((v, i) => (
-              <div key={i} className="lv" style={{ background: v.bg }}>
-                <img src={v.src} alt={`Versão ${i + 1} do logo ${brand}`} loading="lazy" />
+              <div key={i} className="lv" style={{ background: v.bg, '--d': `${i * 0.35}s` }}>
+                <img src={v.src} alt={`Versão ${i + 1} do logo ${brand}`} />
               </div>
             ))}
           </div>
+          <button type="button" className="replay lv-replay" style={{ color: onColor(versions[0].bg) }} onClick={() => setPlayV((n) => n + 1)}>↻ ver de novo</button>
         </section>
       )}
 
       <section className="slide s-pal" data-s="paleta">
-        <div className="sw-grid" style={{ '--cols': pres.palette.map((_, i) => ['2fr', '1.3fr', '1fr', '.8fr'][i] || '.7fr').join(' ') }}>
+        <div className="sw-grid" ref={swRef} style={{ '--cols': swFr.map((f) => `minmax(0,${f}fr)`).join(' ') }}>
           {pres.palette.map((c, i) => (
             <div className="sw" key={i} style={{ background: c.hex, color: onColor(c.hex) }}>
               {i === 0 && <span className="slab">Paleta</span>}
