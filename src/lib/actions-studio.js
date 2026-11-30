@@ -9,7 +9,7 @@ import { labelFromFile, cleanName } from './names';
 import { mailClientStage, mailClientAccess, mailClientProposal } from './mail';
 import { STAGES } from './stages';
 import { answersFromForm } from './briefing';
-import { isHex, safeFont, EMPTY_PRESENTATION, COVERS, draftSnapshot, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, WEIGHTS } from './presentation';
+import { fontRoles, isHex, safeFont, EMPTY_PRESENTATION, COVERS, draftSnapshot, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, WEIGHTS } from './presentation';
 
 const str = (fd, k, max = 4000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const log = (projectId, text) => db.event.create({ data: { projectId, actor: 'estudio', text } });
@@ -275,8 +275,8 @@ async function presentationFromForm(fd, projectId) {
     logoVersions,
     palette,
     fonts,
-    displayFont: fonts[0].family,
-    bodyFont: fonts[fonts.length - 1].family,
+    displayFont: fonts[fontRoles(fonts).display].family,
+    bodyFont: fonts[fontRoles(fonts).body].family,
     typeNote: str(fd, 'typeNote', 400),
     closing: str(fd, 'closing', 120) || EMPTY_PRESENTATION.closing,
     cover: COVERS.some((c) => c.id === str(fd, 'cover', 20)) ? str(fd, 'cover', 20) : 'liso',

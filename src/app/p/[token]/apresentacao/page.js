@@ -2,7 +2,7 @@ import { labelFromFile } from '@/lib/names';
 import Link from 'next/link';
 import { loadClientProject } from '@/lib/client-project';
 import { currentDesigner } from '@/lib/auth';
-import { draftSnapshot, versionSnapshot, safeFont, fontLinks } from '@/lib/presentation';
+import { draftSnapshot, versionSnapshot, safeFont, fontLinks, fontRoles } from '@/lib/presentation';
 import { fileUrl, fmtDate } from '@/lib/url';
 import Show from './Show';
 
@@ -20,8 +20,10 @@ export default async function Apresentacao({ params, searchParams }) {
     );
   }
   const { pres } = snap;
-  const df = safeFont(pres.displayFont, 'Fraunces');
-  const bf = safeFont(pres.bodyFont, 'Inter');
+  // Recalcula pelo "Uso" de cada fonte (versões salvas antes usavam a última como texto)
+  const roles = fontRoles(pres.fonts);
+  const df = safeFont(pres.fonts[roles.display]?.family || pres.displayFont, 'Fraunces');
+  const bf = safeFont(pres.fonts[roles.body]?.family || pres.bodyFont, 'Inter');
   const url = (f) => (f ? fileUrl(f, p.token) : null);
   return (
     <>
@@ -38,6 +40,7 @@ export default async function Apresentacao({ params, searchParams }) {
           gridSrc: url(pres.gridImg),
           logoVersions: (pres.logoVersions || []).map((v) => ({ ...v, src: url(v.img) })),
           fonts: pres.fonts.map((f) => ({ ...f, family: safeFont(f.family, bf) })),
+          roles,
         }}
         display={df}
         body={bf}

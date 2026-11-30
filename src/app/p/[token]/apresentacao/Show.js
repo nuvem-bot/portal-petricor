@@ -181,18 +181,24 @@ export default function Show({ base, brand, client, date, pres, display, body, l
         <div className="sin">
           <div className="slab">Tipografia</div>
           <div className="type-rows">
-            {pres.fonts.map((f, i) => (
+            {pres.fonts.map((f, i) => {
+              const { display: di, body: bi } = pres.roles || { display: 0, body: pres.fonts.length - 1 };
+              const kind = i === di ? 't0' : i === bi && pres.fonts.length > 1 ? 'body' : 't1';
+              // A fonte de acento usa a cor de destaque, se ela tiver leitura sobre o fundo
+              const color = kind === 't1' && contrast(bg, c3.hex) >= 3 ? c3.hex : undefined;
+              return (
               <div className="type-row" key={i}>
                 <div className="type-meta">
-                  <b>{f.role || ['Títulos', 'Acento', 'Textos'][i]}</b>
+                  <b>{f.role || { t0: 'Títulos', t1: 'Acento', body: 'Textos' }[kind]}</b>
                   <span>{f.family}</span>
                   {f.note && <small>{f.note}</small>}
                 </div>
-                <p className={`type-sample t${i} ${i === pres.fonts.length - 1 && i > 0 ? 'body' : ''}`} style={{ fontFamily: `"${f.family}", serif`, fontWeight: f.weight || 400, color: i === 1 && pres.fonts.length === 3 ? c3.hex : undefined }}>
-                  {f.sample || (i === 0 ? (pres.title || brand) : i === pres.fonts.length - 1 ? 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789' : brand)}
+                <p className={`type-sample ${kind}`} style={{ fontFamily: `"${f.family}", serif`, fontWeight: f.weight || 400, color }}>
+                  {f.sample || (kind === 't0' ? (pres.title || brand) : kind === 'body' ? 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789' : brand)}
                 </p>
               </div>
-            ))}
+              );
+            })}
           </div>
           {pres.typeNote && <p className="pair">{pres.typeNote}</p>}
         </div>

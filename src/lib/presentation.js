@@ -98,6 +98,17 @@ function normalize(p) {
   return p;
 }
 
+// Qual fonte é de título e qual é de texto. Vai pelo campo "Uso" (Títulos / Textos, Apoio, Corpo);
+// sem isso, a primeira é de título e a de texto é a segunda (com 3 fontes, a terceira costuma ser acento).
+export function fontRoles(fonts = []) {
+  const find = (re) => fonts.findIndex((f) => re.test(f.role || ''));
+  let display = find(/t[íi]tulo|display|destaque principal/i);
+  let body = find(/texto|apoio|corpo|leitura|par[áa]grafo/i);
+  if (display < 0) display = 0;
+  if (body < 0 || body === display) body = fonts.length === 3 ? [1, 2, 0].find((i) => i !== display) : fonts.length - 1;
+  return { display, body };
+}
+
 // Endereços de Google Fonts: um link simples (sempre funciona) e um com pesos (para fontes que têm vários)
 export function fontLinks(fonts) {
   const fams = [...new Set(fonts.map((f) => safeFont(f.family, '')).filter(Boolean))];

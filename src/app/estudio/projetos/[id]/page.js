@@ -279,7 +279,7 @@ export default async function ProjectPage({ params }) {
 
               {/* TIPOGRAFIA */}
               <div className="form">
-                <p className="muted small">Até 3 fontes do Google Fonts. Ex.: Títulos (Cormorant Garamond), Acento (Pinyon Script), Apoio e texto (Jost). Deixe a família vazia para não usar.</p>
+                <p className="muted small">Até 3 fontes do Google Fonts. Ex.: Títulos (Cormorant Garamond), Acento (Pinyon Script), Apoio e texto (Jost). Deixe a família vazia para não usar. O campo “Uso” define o papel de cada uma: a que tiver “Títulos” vai nos títulos e a que tiver “Textos” (ou “Apoio”) vai nos textos da apresentação, em qualquer ordem.</p>
                 {Array.from({ length: MAX_FONTS }, (_, i) => pres.fonts[i] || { role: '', family: '', weight: '400', note: '', sample: '' }).map((f, i) => (
                   <fieldset key={i} className="font-edit">
                     <legend>Fonte {i + 1}</legend>
