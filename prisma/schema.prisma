@@ -58,7 +58,7 @@ model Project {
   decision     String?
   decisionNote String?
   decisionAt   DateTime?
-  roundsIncluded Int     @default(2)
+  roundsIncluded Int     @default(3)
   roundsUsed     Int     @default(0)
 
   versions    ProposalVersion[]

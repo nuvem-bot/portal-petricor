@@ -40,6 +40,11 @@ fi
 mkdir -p uploads
 
 npm ci --no-audit --no-fund
+# Cópia de segurança do banco e dos arquivos antes de mexer em qualquer coisa
+if [ -f prisma/portal.db ]; then
+  bash deploy/backup.sh "antes-atualizacao-$(date +%F-%H%M)"
+  echo "Backup feito em /var/backups/portal-petricor"
+fi
 npx prisma migrate deploy
 npm run build
 

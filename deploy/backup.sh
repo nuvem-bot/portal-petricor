@@ -5,7 +5,7 @@ set -euo pipefail
 APP=/var/www/portal-petricor
 DEST=/var/backups/portal-petricor
 mkdir -p "$DEST"
-STAMP=$(date +%F)
+STAMP=${1:-$(date +%F)}   # instalar.sh passa um nome próprio antes de cada atualização
 sqlite3 "$APP/prisma/portal.db" ".backup '$DEST/portal-$STAMP.db'"
 tar -czf "$DEST/uploads-$STAMP.tar.gz" -C "$APP" uploads
 # Mantém os últimos 14 dias
