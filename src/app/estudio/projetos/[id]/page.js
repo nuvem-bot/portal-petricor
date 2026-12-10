@@ -159,6 +159,7 @@ export default async function ProjectPage({ params }) {
               <span className="label">Proposta e apresentação</span>
               <div className="row">
                 {p.decision && <span className={`pill ${p.decision === 'aprovado' ? 'ok' : 'warn'}`}>{p.decision === 'aprovado' ? 'Aprovada' : 'Ajustes pedidos'} · {fmtDate(p.decisionAt)}</span>}
+                <span className="pill" title="Quantas vezes o cliente pode pedir ajustes. Mude em Configurações do projeto.">Ajustes: {p.roundsUsed} de {p.roundsIncluded}</span>
                 <span className={`pill ${p.versions.length ? 'ok' : 'wait'}`}>{p.versions.length ? `Versão ${p.versions[0].number} liberada ${fmtDate(p.versions[0].publishedAt)}` : 'Ainda não liberada'}</span>
                 <a className="btn sm" href={`/p/${p.token}/apresentacao?rascunho=1`} target="_blank" rel="noopener">Pré-visualizar rascunho ↗</a>
               </div>
@@ -356,7 +357,7 @@ export default async function ProjectPage({ params }) {
                   <div className="field"><label htmlFor="ed-email">E-mail</label><input id="ed-email" name="clientEmail" type="email" defaultValue={p.clientEmail || ''} /></div>
                   <div className="fgrid">
                     <div className="field"><label htmlFor="ed-due">Entrega</label><input id="ed-due" name="dueDate" type="date" defaultValue={p.dueDate ? new Date(p.dueDate).toISOString().slice(0, 10) : ''} /></div>
-                    <div className="field"><label htmlFor="ed-rounds">Rodadas de ajuste</label><input id="ed-rounds" name="roundsIncluded" type="number" min="0" max="10" defaultValue={p.roundsIncluded} /></div>
+                    <div className="field"><label htmlFor="ed-rounds">Rodadas de ajuste</label><input id="ed-rounds" name="roundsIncluded" type="number" min="0" max="10" defaultValue={p.roundsIncluded} /><span className="hint">Padrão 3: a versão 1 e mais até 3 versões ajustadas.</span></div>
                   </div>
                   <p className="muted small">Rodadas usadas: {p.roundsUsed}</p>
                   <label className="row small" style={{ gap: 8 }}><input type="checkbox" name="notifyClient" value="1" defaultChecked={p.notifyClient} /> Avisar o cliente por e-mail quando a etapa mudar</label>
