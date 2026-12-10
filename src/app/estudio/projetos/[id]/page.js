@@ -8,6 +8,7 @@ import { parsePresentation, COVERS, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VER
 import Tabs from '@/components/Tabs';
 import PaletteEditor from '@/components/PaletteEditor';
 import MoreRows from '@/components/MoreRows';
+import BgPicker from '@/components/BgPicker';
 import { fileUrl, fmtDate, fmtDateTime, fmtSize } from '@/lib/url';
 import {
   regenerateLink, addMoodItems, updateMoodCaption, deleteMoodItem, savePresentation, publishPresentation,
@@ -419,17 +420,13 @@ function AssetList({ items, download }) {
 // Uma versão do logo: miniatura, imagem e cor de fundo (da paleta ou branco)
 function LogoRow({ prefix, i, lv, palette, label }) {
   return (
-    <li>
-      <div className="be-img" style={{ background: lv.bg }}>{lv.img ? <img src={fileUrl(lv.img)} alt="" /> : <span>{i + 1}</span>}</div>
+    <li style={{ '--bg': lv.bg }}>
+      <div className="be-img" style={{ background: 'var(--bg)' }}>{lv.img ? <img src={fileUrl(lv.img)} alt="" /> : <span>{i + 1}</span>}</div>
       <div className="stack" style={{ gap: 6, minWidth: 0 }}>
         <ImageInput name={`${prefix}${i}`} current={lv.img} label={label} />
-        <label className="row small" style={{ gap: 8 }}>Fundo
-          <select form="pres-form" name={`${prefix}bg${i}`} defaultValue={lv.bg}>
-            {[...palette.map((c, j) => ({ hex: c.hex, name: c.name || `Cor ${j + 1}` })), { hex: '#FFFFFF', name: 'Branco' }]
-              .filter((c, j, all) => all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === j)
-              .map((c) => <option key={c.hex} value={c.hex}>{c.name} ({c.hex.toUpperCase()})</option>)}
-          </select>
-        </label>
+        <BgPicker form="pres-form" name={`${prefix}bg${i}`} initial={lv.bg} label={`Fundo de ${label}`}
+          options={[...palette.map((c, j) => ({ hex: c.hex, name: c.name || `Cor ${j + 1}` })), { hex: '#FFFFFF', name: 'Branco' }]
+            .filter((c, j, all) => all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === j)} />
       </div>
     </li>
   );

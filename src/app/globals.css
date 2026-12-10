@@ -271,3 +271,13 @@ details.upload-existing > summary::-webkit-details-marker,.thumb details > summa
   .tabbar button{padding:12px 6px;gap:4px}
   .tabbar .tlabel{display:none}
 }
+/* Cor de fundo das versões do logo: bolinhas da paleta */
+.bgpick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
+.bgpick-l{color:var(--muted);margin-right:2px}
+.bgdot{position:relative;display:inline-grid;cursor:pointer}
+.bgdot input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.bgdot span{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s}
+.bgdot:hover span{transform:scale(1.08)}
+.bgdot input:checked+span{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 2px #fff,0 0 0 4px var(--accent,#4F2BCD)}
+.bgdot input:focus-visible+span{outline:2px solid var(--accent,#4F2BCD);outline-offset:4px}
+.bgpick-n{color:var(--ink,#0E1030);font-weight:500;margin-left:4px}
