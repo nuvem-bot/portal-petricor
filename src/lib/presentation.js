@@ -26,6 +26,8 @@ export const EMPTY_PRESENTATION = {
   // Logo na malha de construção (imagem) e versões finais do logo sobre fundos da paleta
   gridImg: null,
   logoVersions: [],
+  // Versões de apoio da marca (variações secundárias), cada uma com imagem e cor de fundo
+  supportVersions: [],
   typeNote: '',
   closing: 'Essa é a sua marca. Agora ela é sua?',
   // Fundo da capa: liso | grafismo (imagem da marca) | ondas | grade | grao
@@ -82,6 +84,7 @@ export const BUILD_SLOTS = 6;
 export const MAX_COLORS = 8;
 export const MAX_FONTS = 3;
 export const LOGO_VERSIONS = 3;
+export const SUPPORT_VERSIONS = 12;
 export const WEIGHTS = ['300', '400', '500', '700'];
 
 // Apresentações antigas não tinham a lista de fontes: monta a partir de displayFont/bodyFont

@@ -9,7 +9,7 @@ import { labelFromFile, cleanName } from './names';
 import { mailClientStage, mailClientAccess, mailClientProposal } from './mail';
 import { STAGES } from './stages';
 import { answersFromForm } from './briefing';
-import { fontRoles, isHex, safeFont, EMPTY_PRESENTATION, COVERS, draftSnapshot, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, WEIGHTS } from './presentation';
+import { fontRoles, isHex, safeFont, EMPTY_PRESENTATION, COVERS, draftSnapshot, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, SUPPORT_VERSIONS, WEIGHTS } from './presentation';
 
 const str = (fd, k, max = 4000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const log = (projectId, text) => db.event.create({ data: { projectId, actor: 'estudio', text } });
@@ -264,6 +264,12 @@ async function presentationFromForm(fd, projectId) {
     const bg = str(fd, `lvbg${i}`, 7);
     if (img) logoVersions.push({ img, bg: isHex(bg) ? bg : '#FFFFFF' });
   }
+  const supportVersions = [];
+  for (let i = 0; i < SUPPORT_VERSIONS; i++) {
+    const img = await imageField(fd, `sv${i}`, projectId);
+    const bg = str(fd, `svbg${i}`, 7);
+    if (img) supportVersions.push({ img, bg: isHex(bg) ? bg : '#FFFFFF' });
+  }
   return {
     ...EMPTY_PRESENTATION,
     title: str(fd, 'title', 200),
@@ -273,6 +279,7 @@ async function presentationFromForm(fd, projectId) {
     build: await buildFromForm(fd, projectId),
     gridImg: await imageField(fd, 'grid', projectId),
     logoVersions,
+    supportVersions,
     palette,
     fonts,
     displayFont: fonts[fontRoles(fonts).display].family,

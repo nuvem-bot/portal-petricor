@@ -62,7 +62,8 @@ export default function Show({ base, brand, client, date, pres, display, body, l
   const build = (pres.build || []).filter((b) => b.t || b.d || b.src);
   const cover = pres.cover === 'grafismo' && !pattern ? 'liso' : pres.cover || 'liso';
   const versions = (pres.logoVersions || []).filter((v) => v.src);
-  const slides = ['capa', (pres.concept || pres.conceptText) && 'conceito', build.length && 'construcao', 'marca', versions.length && 'versoes', 'paleta', 'tipografia', mockups.length && 'aplicacoes', 'fim'].filter(Boolean);
+  const support = (pres.supportVersions || []).filter((v) => v.src);
+  const slides = ['capa', (pres.concept || pres.conceptText) && 'conceito', build.length && 'construcao', 'marca', versions.length && 'versoes', support.length && 'apoio', 'paleta', 'tipografia', mockups.length && 'aplicacoes', 'fim'].filter(Boolean);
 
   useEffect(() => {
     document.documentElement.style.overflow = 'hidden';
@@ -198,6 +199,19 @@ export default function Show({ base, brand, client, date, pres, display, body, l
             ))}
           </div>
           <button type="button" className="replay lv-replay" style={{ color: onColor(versions[0].bg) }} onClick={() => setPlayV((n) => n + 1)}>↻ ver de novo</button>
+        </section>
+      )}
+
+      {support.length > 0 && (
+        <section className="slide s-support" data-s="apoio">
+          <span className="slab">Versões de apoio</span>
+          <div className={`sv-grid n${Math.min(support.length, 4)}`}>
+            {support.map((v, i) => (
+              <figure key={i} className="sv" style={{ background: v.bg }}>
+                <img src={v.src} alt={`Versão de apoio ${i + 1} do logo ${brand}`} loading="lazy" />
+              </figure>
+            ))}
+          </div>
         </section>
       )}
 

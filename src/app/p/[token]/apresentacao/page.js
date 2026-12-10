@@ -39,6 +39,7 @@ export default async function Apresentacao({ params, searchParams }) {
           build: (pres.build || []).map((b) => ({ ...b, src: url(b.img) })),
           gridSrc: url(pres.gridImg),
           logoVersions: (pres.logoVersions || []).map((v) => ({ ...v, src: url(v.img) })),
+          supportVersions: (pres.supportVersions || []).map((v) => ({ ...v, src: url(v.img) })),
           fonts: pres.fonts.map((f) => ({ ...f, family: safeFont(f.family, bf) })),
           roles,
         }}

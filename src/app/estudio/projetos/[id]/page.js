@@ -4,9 +4,10 @@ import { db } from '@/lib/db';
 import { requireDesigner } from '@/lib/auth';
 import { STAGES, stageIndex, whoActs } from '@/lib/stages';
 import { QUESTIONS, parseBriefing } from '@/lib/briefing';
-import { parsePresentation, COVERS, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, WEIGHTS } from '@/lib/presentation';
+import { parsePresentation, COVERS, BUILD_SLOTS, MAX_COLORS, MAX_FONTS, LOGO_VERSIONS, SUPPORT_VERSIONS, WEIGHTS } from '@/lib/presentation';
 import Tabs from '@/components/Tabs';
 import PaletteEditor from '@/components/PaletteEditor';
+import MoreRows from '@/components/MoreRows';
 import { fileUrl, fmtDate, fmtDateTime, fmtSize } from '@/lib/url';
 import {
   regenerateLink, addMoodItems, updateMoodCaption, deleteMoodItem, savePresentation, publishPresentation,
@@ -248,21 +249,18 @@ export default async function ProjectPage({ params }) {
                   <p className="muted small" style={{ margin: '4px 0 8px' }}>Ex.: versão completa, selo, versão em branco. Escolha a cor de fundo de cada uma. A primeira aparece maior.</p>
                   <ol className="build-edit">
                     {Array.from({ length: LOGO_VERSIONS }, (_, i) => pres.logoVersions[i] || { img: null, bg: [pres.palette[1].hex, '#FFFFFF', pres.palette[0].hex][i] }).map((lv, i) => (
-                      <li key={i}>
-                        <div className="be-img" style={{ background: lv.bg }}>{lv.img ? <img src={fileUrl(lv.img)} alt="" /> : <span>{i + 1}</span>}</div>
-                        <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-                          <ImageInput name={`lv${i}`} current={lv.img} label={`Versão ${i + 1} do logo`} />
-                          <label className="row small" style={{ gap: 8 }}>Fundo
-                            <select form="pres-form" name={`lvbg${i}`} defaultValue={lv.bg}>
-                              {[...pres.palette.map((c, j) => ({ hex: c.hex, name: c.name || `Cor ${j + 1}` })), { hex: '#FFFFFF', name: 'Branco' }]
-                                .filter((c, j, all) => all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === j)
-                                .map((c) => <option key={c.hex} value={c.hex}>{c.name} ({c.hex.toUpperCase()})</option>)}
-                            </select>
-                          </label>
-                        </div>
-                      </li>
+                      <LogoRow key={i} prefix="lv" i={i} lv={lv} palette={pres.palette} label={`Versão ${i + 1} do logo`} />
                     ))}
                   </ol>
+                </div>
+                <div>
+                  <span className="field"><span>3. Versões de apoio <span className="hint">opcional</span></span></span>
+                  <p className="muted small" style={{ margin: '4px 0 8px' }}>Variações secundárias da marca principal: símbolo sozinho, monograma, versão horizontal, assinatura reduzida. Cada uma com a sua cor de fundo. Aparecem numa tela própria, depois das versões finais.</p>
+                  <MoreRows initial={pres.supportVersions.length || 1} addLabel="+ Adicionar versão">
+                    {Array.from({ length: SUPPORT_VERSIONS }, (_, i) => pres.supportVersions[i] || { img: null, bg: '#FFFFFF' }).map((lv, i) => (
+                      <LogoRow key={i} prefix="sv" i={i} lv={lv} palette={pres.palette} label={`Versão de apoio ${i + 1}`} />
+                    ))}
+                  </MoreRows>
                 </div>
                 <div>
                   <span className="field"><span>Logo principal (arquivo)</span></span>
@@ -415,6 +413,25 @@ function AssetList({ items, download }) {
         );
       })}
     </ul>
+  );
+}
+
+// Uma versão do logo: miniatura, imagem e cor de fundo (da paleta ou branco)
+function LogoRow({ prefix, i, lv, palette, label }) {
+  return (
+    <li>
+      <div className="be-img" style={{ background: lv.bg }}>{lv.img ? <img src={fileUrl(lv.img)} alt="" /> : <span>{i + 1}</span>}</div>
+      <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+        <ImageInput name={`${prefix}${i}`} current={lv.img} label={label} />
+        <label className="row small" style={{ gap: 8 }}>Fundo
+          <select form="pres-form" name={`${prefix}bg${i}`} defaultValue={lv.bg}>
+            {[...palette.map((c, j) => ({ hex: c.hex, name: c.name || `Cor ${j + 1}` })), { hex: '#FFFFFF', name: 'Branco' }]
+              .filter((c, j, all) => all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === j)
+              .map((c) => <option key={c.hex} value={c.hex}>{c.name} ({c.hex.toUpperCase()})</option>)}
+          </select>
+        </label>
+      </div>
+    </li>
   );
 }
 
