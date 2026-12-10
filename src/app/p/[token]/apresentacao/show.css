@@ -113,13 +113,9 @@
   .lv-grid .lv:first-child{padding-top:72px}
   .lv-replay{display:none}
 }
-/* Versões de apoio: grade de cartões, cada um com o seu fundo, tudo numa tela */
-.s-support{display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3vh,28px)}
-.sv-grid{display:grid;gap:clamp(10px,1.4vw,18px);grid-template-columns:repeat(var(--svc,2),minmax(0,1fr));width:100%;max-width:1200px;margin:0 auto}
-.sv-grid.n1{--svc:1;max-width:760px}.sv-grid.n2{--svc:2}.sv-grid.n3{--svc:3}.sv-grid.n4{--svc:4}
-.sv-grid:not(.n1) .sv:only-child{grid-column:1/-1}
-.sv{margin:0;border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center;padding:clamp(16px,3vw,40px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);min-width:0}
-.sv img{max-width:100%;max-height:100%;object-fit:contain}
-.sv-grid.n4 .sv{aspect-ratio:1}
-@media (max-width:900px){.sv-grid.n3,.sv-grid.n4{--svc:2}}
-@media (max-width:520px){.sv-grid{--svc:2!important;gap:10px}.sv-grid.n1{--svc:1!important}.sv{border-radius:10px;padding:14px}}
+/* Versões de apoio: blocos de cor colados, de ponta a ponta, como as versões finais */
+.s-support{padding:0!important}
+.sv-grid{display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.sv{margin:0;display:grid;place-items:center;padding:clamp(20px,4vw,56px);min-width:0;min-height:0}
+.sv img{max-width:min(100%,420px);max-height:min(30vh,320px);object-fit:contain}
+@media (max-width:700px){.sv-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}.sv{grid-column:auto!important}.sv{min-height:33vh;padding:24px}.sv img{max-height:26vh}}

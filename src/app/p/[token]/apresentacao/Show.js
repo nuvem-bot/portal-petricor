@@ -63,6 +63,8 @@ export default function Show({ base, brand, client, date, pres, display, body, l
   const cover = pres.cover === 'grafismo' && !pattern ? 'liso' : pres.cover || 'liso';
   const versions = (pres.logoVersions || []).filter((v) => v.src);
   const support = (pres.supportVersions || []).filter((v) => v.src);
+  const svCols = [3, 3, 3, 3, 2, 3, 3, 4, 4, 3, 4, 4, 4][support.length] || 4;
+  const svSpan = svCols - ((support.length - 1) % svCols); // a última preenche o resto da linha
   const slides = ['capa', (pres.concept || pres.conceptText) && 'conceito', build.length && 'construcao', 'marca', versions.length && 'versoes', support.length && 'apoio', 'paleta', 'tipografia', mockups.length && 'aplicacoes', 'fim'].filter(Boolean);
 
   useEffect(() => {
@@ -204,10 +206,9 @@ export default function Show({ base, brand, client, date, pres, display, body, l
 
       {support.length > 0 && (
         <section className="slide s-support" data-s="apoio">
-          <span className="slab">Versões de apoio</span>
-          <div className={`sv-grid n${Math.min(support.length, 4)}`}>
+          <div className={support.length <= 3 ? `lv-grid n${support.length}` : 'sv-grid'} style={{ '--c': svCols }}>
             {support.map((v, i) => (
-              <figure key={i} className="sv" style={{ background: v.bg }}>
+              <figure key={i} className={support.length <= 3 ? 'lv' : 'sv'} style={{ background: v.bg, margin: 0, ...(support.length > 3 && i === support.length - 1 ? { gridColumn: `span ${svSpan}` } : {}) }}>
                 <img src={v.src} alt={`Versão de apoio ${i + 1} do logo ${brand}`} loading="lazy" />
               </figure>
             ))}
