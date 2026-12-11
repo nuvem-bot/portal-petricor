@@ -271,3 +271,4 @@ details.upload-existing > summary::-webkit-details-marker,.thumb details > summa
   .tabbar button{padding:12px 6px;gap:4px}
   .tabbar .tlabel{display:none}
 }
+.pres-actions .msg-err,.pres-actions .msg-ok{flex-basis:100%;margin:4px 0 0}

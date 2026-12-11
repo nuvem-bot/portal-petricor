@@ -10,7 +10,7 @@ import PaletteEditor from '@/components/PaletteEditor';
 import MoreRows from '@/components/MoreRows';
 import { fileUrl, fmtDate, fmtDateTime, fmtSize } from '@/lib/url';
 import {
-  regenerateLink, addMoodItems, updateMoodCaption, deleteMoodItem, savePresentation, publishPresentation,
+  regenerateLink, addMoodItems, updateMoodCaption, deleteMoodItem, presentationAction, presentationRev,
   addAssets, deleteAsset, postNote, updateProject, deleteProject, sendClientLink,
   studioSaveBriefing, studioMoodNote, studioMoodReceived,
 } from '@/lib/actions-studio';
@@ -309,13 +309,14 @@ export default async function ProjectPage({ params }) {
               </div>
             </Tabs>
 
-            <form id="pres-form" action={savePresentation} className="row pres-actions">
+            <StateForm id="pres-form" action={presentationAction} className="row pres-actions">
               <input type="hidden" name="id" value={p.id} />
-              <Submit className="btn ghost">Salvar rascunho</Submit>
+              <input type="hidden" name="rev" value={await presentationRev(p.presentation)} />
+              <Submit className="btn ghost" name="intent" value="salvar">Salvar rascunho</Submit>
               {p.decision === 'aprovado' && p.stage !== 'proposta'
                 ? <span className="muted small">O cliente já aprovou. Para mandar uma nova versão, mova o projeto de volta para Proposta.</span>
-                : <Submit formAction={publishPresentation} pendingText="Liberando…">{p.versions.length ? `Liberar versão ${p.versions[0].number + 1} para o cliente` : 'Liberar para o cliente'}</Submit>}
-            </form>
+                : <Submit name="intent" value="publicar" pendingText="Liberando…">{p.versions.length ? `Liberar versão ${p.versions[0].number + 1} para o cliente` : 'Liberar para o cliente'}</Submit>}
+            </StateForm>
           </section>
 
           {/* ENTREGA */}

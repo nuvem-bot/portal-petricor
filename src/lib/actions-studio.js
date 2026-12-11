@@ -1,4 +1,5 @@
 'use server';
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -291,7 +292,26 @@ async function presentationFromForm(fd, projectId) {
 }
 
 // Salva só o rascunho. O cliente continua vendo a última versão liberada (ou nada).
-export async function savePresentation(fd) {
+// Impressão digital do rascunho salvo: a página manda a que viu ao abrir. Se mudou desde então
+// (outra aba ou outra pessoa salvou), não grava, para não apagar o que foi salvo lá.
+const presRev = (raw) => crypto.createHash('sha1').update(raw || '').digest('hex').slice(0, 16);
+export async function presentationRev(raw) { return presRev(raw); }
+
+export async function presentationAction(_, fd) {
+  const { p } = await own(str(fd, 'id', 40));
+  if (str(fd, 'rev', 40) !== presRev(p.presentation)) {
+    return { error: 'Esta apresentação foi salva em outra aba ou por outra pessoa depois que você abriu esta página. Para não apagar o que foi salvo lá, nada foi gravado agora. Recarregue a página, confira e faça a sua mudança de novo.' };
+  }
+  if (str(fd, 'intent', 10) === 'publicar') {
+    if (p.decision === 'aprovado' && p.stage !== 'proposta') return { error: 'O cliente já aprovou. Para mandar uma nova versão, mova o projeto de volta para Proposta.' };
+    await publishPresentation(fd);
+    return { ok: 'Versão liberada para o cliente. Ele recebe um e-mail avisando.' };
+  }
+  await savePresentation(fd);
+  return { ok: 'Rascunho salvo. O cliente ainda não vê estas mudanças.' };
+}
+
+async function savePresentation(fd) {
   const { p } = await own(str(fd, 'id', 40));
   await db.project.update({ where: { id: p.id }, data: { presentation: JSON.stringify(await presentationFromForm(fd, p.id)) } });
   back(p.id);
@@ -299,7 +319,7 @@ export async function savePresentation(fd) {
 
 // Salva e libera a apresentação para o cliente: tira uma foto do rascunho e dos arquivos
 // e move o projeto para a etapa Proposta, aguardando a resposta dele.
-export async function publishPresentation(fd) {
+async function publishPresentation(fd) {
   const { me, p } = await own(str(fd, 'id', 40));
   if (p.decision === 'aprovado' && p.stage !== 'proposta') return;
   const pres = await presentationFromForm(fd, p.id);
