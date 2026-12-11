@@ -51,7 +51,7 @@ export default async function Proposta({ params }) {
           {!p.decision && p.stage === 'proposta' && (
             <StateForm action={decide}>
               <input type="hidden" name="token" value={p.token} />
-              <p className="small">Se estiver tudo certo, aprove e a designer parte para a finalização. Se quiser mudar algo, descreva o ajuste. {left > 1 ? `Você tem ${left} rodadas de ajuste.` : left === 1 ? <b>Esta é a sua última rodada de ajuste. Depois dela, a próxima resposta precisa ser a aprovação.</b> : 'As rodadas de ajuste incluídas já foram usadas.'}</p>
+              <p className="small">Se estiver tudo certo, aprove e a designer parte para a finalização. Se quiser mudar algo, descreva o ajuste. {left > 1 ? `Você tem ${left} rodadas de ajuste.` : left === 1 ? <b>Esta é a sua última rodada de ajuste: se pedir mudanças agora, a próxima versão já vem para a aprovação final.</b> : 'As rodadas de ajuste incluídas já foram usadas.'}</p>
               <div className="field"><label htmlFor="note">Comentários</label><textarea id="note" name="note" placeholder="Ex.: amei o símbolo, mas queria testar o azul um pouco mais escuro." /></div>
               <div className="row">
                 <Submit name="decision" value="aprovado" pendingText="Enviando…">Aprovar identidade</Submit>
