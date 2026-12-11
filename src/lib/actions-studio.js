@@ -33,7 +33,10 @@ function failed(email) {
 // Uma etapa só pode ser liberada para o cliente quando tem o que mostrar.
 async function stageBlocker(projectId, stage) {
   if (stage === 'moodboard' && !(await db.moodItem.count({ where: { projectId } }))) return 'Adicione as imagens do moodboard antes de mover o projeto para Moodboard.';
-  if (stage === 'entrega' && !(await db.asset.count({ where: { projectId, kind: 'entrega' } }))) return 'Adicione os arquivos de entrega antes de mover o projeto para Entrega.';
+  if (stage === 'entrega') {
+    const p = await db.project.findUnique({ where: { id: projectId }, select: { deliveryUrl: true } });
+    if (!p?.deliveryUrl && !(await db.asset.count({ where: { projectId, kind: 'entrega' } }))) return 'Cole o link da pasta de entrega antes de mover o projeto para Entrega.';
+  }
   return null;
 }
 
@@ -101,6 +104,17 @@ export async function setStage(fd) {
   await log(p.id, `${me.name} moveu o projeto para ${STAGES.find((s) => s.id === stage).name}`);
   if (stage !== 'proposta') void mailClientStage({ ...p, stage }, stage);
   back(p.id);
+}
+
+// Entrega: link da pasta no Drive (ou outro serviço) com os arquivos finais
+export async function setDeliveryLink(_, fd) {
+  const { me, p } = await own(str(fd, 'id', 40));
+  const url = str(fd, 'deliveryUrl', 500);
+  if (url && !/^https:\/\/[^\s]+$/i.test(url)) return { error: 'Cole o link completo, começando com https://' };
+  await db.project.update({ where: { id: p.id }, data: { deliveryUrl: url || null } });
+  if (url !== (p.deliveryUrl || '')) await log(p.id, url ? `${me.name} salvou o link da entrega` : `${me.name} tirou o link da entrega`);
+  back(p.id);
+  return { ok: url ? 'Link salvo. O cliente vê o botão quando a etapa for Entrega.' : 'Link removido.' };
 }
 
 export async function updateProject(fd) {

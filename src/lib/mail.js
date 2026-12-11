@@ -98,8 +98,8 @@ const STAGE_MAIL = {
   entrega: (p) => ({
     subject: `${p.brandName}: seus arquivos estão prontos`,
     title: 'Sua identidade visual está pronta',
-    paragraphs: [`Olá, ${p.clientName}!`, 'Os arquivos finais da sua marca já estão no portal para baixar. Foi muito bom criar com você.'],
-    button: { label: 'Baixar os arquivos', url: clientLink(p, '/entrega') },
+    paragraphs: [`Olá, ${p.clientName}!`, 'Os arquivos finais da sua marca já estão prontos para baixar. Foi muito bom criar com você.'],
+    button: { label: 'Baixar os arquivos', url: p.deliveryUrl || clientLink(p, '/entrega') },
   }),
 };
 

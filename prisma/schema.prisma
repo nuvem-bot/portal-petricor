@@ -60,6 +60,8 @@ model Project {
   decisionAt   DateTime?
   roundsIncluded Int     @default(3)
   roundsUsed     Int     @default(0)
+  // Entrega: link da pasta (Google Drive) com os arquivos finais
+  deliveryUrl    String?
 
   versions    ProposalVersion[]
   moodItems   MoodItem[]

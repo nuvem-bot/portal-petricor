@@ -24,7 +24,7 @@ function nextStep(p, base) {
     case 'finalizacao':
       return { who: 'estudio', h: 'Identidade aprovada!', t: `${name} está fechando o manual e os arquivos finais.` };
     default:
-      return { who: 'cliente', h: 'Sua marca está pronta para usar.', t: 'Todos os arquivos estão disponíveis para baixar.', cta: 'Baixar arquivos', href: `${base}/entrega` };
+      return { who: 'cliente', h: 'Sua marca está pronta para usar.', t: 'Todos os arquivos estão disponíveis para baixar.', cta: 'Ver arquivos', href: `${base}/entrega` };
   }
 }
 

@@ -11,7 +11,7 @@ import MoreRows from '@/components/MoreRows';
 import { fileUrl, fmtDate, fmtDateTime, fmtSize } from '@/lib/url';
 import {
   regenerateLink, addMoodItems, updateMoodCaption, deleteMoodItem, presentationAction, presentationRev,
-  addAssets, deleteAsset, postNote, updateProject, deleteProject, sendClientLink,
+  addAssets, deleteAsset, setDeliveryLink, postNote, updateProject, deleteProject, sendClientLink,
   studioSaveBriefing, studioMoodNote, studioMoodReceived,
 } from '@/lib/actions-studio';
 import Submit from '@/components/Submit';
@@ -55,7 +55,7 @@ export default async function ProjectPage({ params }) {
   // Etapas que ainda não têm o que mostrar ao cliente
   const blockers = {
     ...(p.moodItems.length ? {} : { moodboard: 'Adicione as imagens do moodboard antes de mover o projeto para cá.' }),
-    ...(delivery.length ? {} : { entrega: 'Adicione os arquivos de entrega antes de mover o projeto para cá.' }),
+    ...(delivery.length || p.deliveryUrl ? {} : { entrega: 'Cole o link da pasta de entrega antes de mover o projeto para cá.' }),
   };
 
   return (
@@ -322,16 +322,22 @@ export default async function ProjectPage({ params }) {
           {/* ENTREGA */}
           <section className="panel" id="entrega">
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-              <span className="label">Arquivos de entrega</span>
+              <span className="label">Entrega</span>
               <span className={`pill ${p.stage === 'entrega' ? 'ok' : 'wait'}`}>{p.stage === 'entrega' ? 'Liberados para o cliente' : 'O cliente vê quando a etapa for Entrega'}</span>
             </div>
-            <AssetList items={delivery} download />
-            <StateForm action={addAssets} className="fgrid" style={{ marginTop: 12, alignItems: 'end' }}>
-              <input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value="entrega" />
-              <div className="field"><label htmlFor="en-label">Nome para o cliente <span className="hint">ex.: Manual da marca</span></label><input id="en-label" name="label" /></div>
-              <div className="field"><label htmlFor="en-file">Arquivo(s)</label><FilePick id="en-file" name="arquivos" multiple required label="Escolher arquivos" /></div>
-              <div><Submit className="btn sm" pendingText="Enviando…">Adicionar à entrega</Submit></div>
+            <StateForm action={setDeliveryLink} className="form">
+              <input type="hidden" name="id" value={p.id} />
+              <div className="field">
+                <label htmlFor="en-url">Link da pasta no Google Drive</label>
+                <input id="en-url" name="deliveryUrl" type="url" defaultValue={p.deliveryUrl || ''} placeholder="https://drive.google.com/drive/folders/…" />
+                <span className="hint">Deixe a pasta compartilhada como “Qualquer pessoa com o link”. O cliente vê um botão para abrir a pasta quando a etapa for Entrega.</span>
+              </div>
+              <div className="row" style={{ gap: 12 }}>
+                <Submit className="btn sm">Salvar link</Submit>
+                {p.deliveryUrl && <a className="linkbtn" href={p.deliveryUrl} target="_blank" rel="noopener">Testar o link ↗</a>}
+              </div>
             </StateForm>
+            {delivery.length > 0 && <div style={{ marginTop: 16 }}><span className="label">Arquivos enviados antes pelo portal</span><AssetList items={delivery} download /></div>}
           </section>
           <div className="config-grid">
             <div className="stack">

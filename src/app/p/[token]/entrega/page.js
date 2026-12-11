@@ -4,7 +4,9 @@ import { fileUrl, fmtSize } from '@/lib/url';
 
 export default async function Entrega({ params }) {
   const p = await loadClientProject(params.token);
-  const files = p.stage === 'entrega' ? p.assets.filter((a) => a.kind === 'entrega') : [];
+  const ready = p.stage === 'entrega';
+  const files = ready ? p.assets.filter((a) => a.kind === 'entrega') : [];
+  const link = ready ? p.deliveryUrl : null;
   return (
     <>
       <div className="vhead">
@@ -12,6 +14,12 @@ export default async function Entrega({ params }) {
         <span className={`pill ${p.stage === 'entrega' ? 'ok' : 'wait'}`}>{p.stage === 'entrega' ? 'Disponível' : 'Libera na entrega'}</span>
       </div>
       <div className="panel">
+        {link && (
+          <div className="stack" style={{ gap: 10, marginBottom: files.length ? 20 : 0 }}>
+            <p style={{ margin: 0 }}>Todos os arquivos da sua marca estão numa pasta no Google Drive: logos, paleta, fontes e manual.</p>
+            <div><a className="btn primary" href={link} target="_blank" rel="noopener">Abrir a pasta com os arquivos ↗</a></div>
+          </div>
+        )}
         {files.length ? (
           <ul className="files">
             {files.map((a) => {
@@ -25,7 +33,7 @@ export default async function Entrega({ params }) {
               );
             })}
           </ul>
-        ) : <p className="muted">{p.stage === 'entrega' ? 'Os arquivos estão sendo preparados.' : 'Os arquivos finais aparecem aqui depois da aprovação e da finalização.'}</p>}
+        ) : link ? null : <p className="muted">{p.stage === 'entrega' ? 'Os arquivos estão sendo preparados.' : 'Os arquivos finais aparecem aqui depois da aprovação e da finalização.'}</p>}
       </div>
     </>
   );
